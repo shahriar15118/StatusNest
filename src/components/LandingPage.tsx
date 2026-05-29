@@ -403,7 +403,7 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
                   rel="noopener noreferrer"
                   className="w-full py-3 px-4 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold rounded-xl text-sm transition-all shadow-md shadow-indigo-600/35 cursor-pointer text-center block"
                 >
-                  Start 14-Day Free Pro Trial
+                  Upgrade to Pro
                 </a>
               </div>
             </div>
