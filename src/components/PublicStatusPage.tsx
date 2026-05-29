@@ -13,6 +13,7 @@ import {
   Heart
 } from 'lucide-react';
 import { Service, Incident, Settings, Subscriber, ServiceStatus, IncidentStatus } from '../types';
+import Logo from './Logo';
 
 interface PublicStatusPageProps {
   services: Service[];
@@ -143,17 +144,15 @@ export default function PublicStatusPage({
         {/* Page Top Branding Row */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mb-8">
           <div className="flex items-center gap-3.5">
-            {settings.logoUrl ? (
+            {settings.companyName === 'StatusNest' || !settings.logoUrl || settings.logoUrl.includes('photo-1618005182384-a83a8bd57fbe') ? (
+              <Logo size={48} className="rounded-xl shadow-md" />
+            ) : (
               <img 
                 src={settings.logoUrl} 
                 alt={`${settings.companyName} Logotype`} 
                 className="w-12 h-12 object-cover rounded-xl border border-slate-200 bg-white"
                 referrerPolicy="no-referrer"
               />
-            ) : (
-              <div className="w-12 h-12 bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg rounded-xl shadow-md">
-                {settings.companyName.substring(0, 2).toUpperCase()}
-              </div>
             )}
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight leading-none">{settings.companyName}</h1>
@@ -353,8 +352,8 @@ export default function PublicStatusPage({
 
       {/* Public Page branding footer */}
       <footer className="bg-slate-100 border-t border-slate-200 py-10 text-center text-slate-400 text-xs">
-        <div className="flex items-center justify-center gap-1">
-          Powered by <div className="w-5 h-5 bg-slate-800 text-white flex items-center justify-center font-bold rounded text-[10px] scale-90">S</div> <span className="font-bold text-slate-600">StatusNest</span>
+        <div className="flex items-center justify-center gap-1.5">
+          Powered by <Logo size={20} /> <span className="font-bold text-slate-600">StatusNest</span>
         </div>
         <p className="mt-2 text-[10px] text-slate-400">Copyright © 2026. Official organizational uptime console.</p>
       </footer>

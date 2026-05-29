@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import LandingPage from './components/LandingPage';
 import Dashboard from './components/Dashboard';
 import PublicStatusPage from './components/PublicStatusPage';
+import UserConsole from './components/UserConsole';
 import { Service, Incident, Settings, Subscriber } from './types';
 import { 
   INITIAL_SERVICES, 
@@ -11,11 +12,26 @@ import {
 } from './initialData';
 
 export default function App() {
-  // Navigation Router: 'landing', 'dashboard', or 'public'
-  const [currentView, setCurrentView] = useState<'landing' | 'dashboard' | 'public'>(() => {
+  // Session User State holds authenticated login identity
+  const [loggedInUser, setLoggedInUser] = useState<{ role: 'admin' | 'user'; email: string } | null>(() => {
+    const saved = localStorage.getItem('statusnest_logged_in_user');
+    return saved ? JSON.parse(saved) : null;
+  });
+
+  // Navigation Router: 'landing', 'dashboard', 'public', or 'user_console'
+  const [currentView, setCurrentView] = useState<'landing' | 'dashboard' | 'public' | 'user_console'>(() => {
     const savedView = localStorage.getItem('statusnest_current_view');
-    if (savedView === 'dashboard' || savedView === 'public' || savedView === 'landing') {
-      return savedView;
+    const savedUser = localStorage.getItem('statusnest_logged_in_user');
+    const parsedUser = savedUser ? JSON.parse(savedUser) : null;
+
+    if (savedView === 'dashboard') {
+      return parsedUser?.role === 'admin' ? 'dashboard' : 'landing';
+    }
+    if (savedView === 'user_console') {
+      return parsedUser?.role === 'user' ? 'user_console' : 'landing';
+    }
+    if (savedView === 'public') {
+      return 'public';
     }
     return 'landing';
   });
@@ -41,7 +57,15 @@ export default function App() {
     return saved ? JSON.parse(saved) : INITIAL_SUBSCRIBERS;
   });
 
-  // Track state changes and sync to client-side localStorage
+  // Save session states and route indicators to localStorage
+  useEffect(() => {
+    if (loggedInUser) {
+      localStorage.setItem('statusnest_logged_in_user', JSON.stringify(loggedInUser));
+    } else {
+      localStorage.removeItem('statusnest_logged_in_user');
+    }
+  }, [loggedInUser]);
+
   useEffect(() => {
     localStorage.setItem('statusnest_current_view', currentView);
   }, [currentView]);
@@ -82,13 +106,20 @@ export default function App() {
       {/* 1. MARKETING LANDING PAGE VIEW */}
       {currentView === 'landing' && (
         <LandingPage 
-          onEnterDashboard={() => setCurrentView('dashboard')}
+          onEnterDashboard={(role, email) => {
+            setLoggedInUser({ role, email });
+            if (role === 'admin') {
+              setCurrentView('dashboard');
+            } else {
+              setCurrentView('user_console');
+            }
+          }}
           onViewDefaultPublic={() => setCurrentView('public')}
         />
       )}
 
       {/* 2. CREATOR CONSOLE DASHBOARD VIEW */}
-      {currentView === 'dashboard' && (
+      {currentView === 'dashboard' && loggedInUser?.role === 'admin' && (
         <Dashboard 
           services={services}
           incidents={incidents}
@@ -98,12 +129,26 @@ export default function App() {
           onUpdateIncidents={setIncidents}
           onUpdateSettings={setSettings}
           onUpdateSubscribers={setSubscribers}
-          onLogout={() => setCurrentView('landing')}
+          onLogout={() => {
+            setLoggedInUser(null);
+            setCurrentView('landing');
+          }}
           onViewPublic={() => setCurrentView('public')}
         />
       )}
 
-      {/* 3. PUBLIC BRANDED STATUS PAGE VIEW */}
+      {/* 3. USER SUBSCRIBER MONITOR & SQL WORKSPACE */}
+      {currentView === 'user_console' && loggedInUser?.role === 'user' && (
+        <UserConsole 
+          userEmail={loggedInUser.email}
+          onLogout={() => {
+            setLoggedInUser(null);
+            setCurrentView('landing');
+          }}
+        />
+      )}
+
+      {/* 4. PUBLIC BRANDED STATUS PAGE VIEW */}
       {currentView === 'public' && (
         <PublicStatusPage 
           services={services}
@@ -111,7 +156,15 @@ export default function App() {
           settings={settings}
           subscribers={subscribers}
           onAddSubscriberFromPublic={handleAddNewSubscriberFromPublic}
-          onBackToDashboard={() => setCurrentView('dashboard')}
+          onBackToDashboard={() => {
+            if (loggedInUser?.role === 'admin') {
+              setCurrentView('dashboard');
+            } else if (loggedInUser?.role === 'user') {
+              setCurrentView('user_console');
+            } else {
+              setCurrentView('landing');
+            }
+          }}
         />
       )}
 

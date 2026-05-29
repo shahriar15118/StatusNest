@@ -20,6 +20,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { Service, Incident, Settings, ServiceStatus, IncidentStatus, IncidentSeverity, Subscriber } from '../types';
+import Logo from './Logo';
 
 interface DashboardProps {
   services: Service[];
@@ -344,17 +345,15 @@ export default function Dashboard({
           <div>
             {/* Branding Logo info */}
             <div className="flex items-center gap-3 mb-8">
-              {settings.logoUrl ? (
+              {settings.companyName === 'StatusNest' || !settings.logoUrl || settings.logoUrl.includes('photo-1618005182384-a83a8bd57fbe') ? (
+                <Logo size={40} className="rounded-lg shadow-xs" />
+              ) : (
                 <img 
                   src={settings.logoUrl} 
                   alt="Organization Logo" 
                   className="w-10 h-10 object-cover rounded-lg border border-slate-200"
                   referrerPolicy="no-referrer"
                 />
-              ) : (
-                <div className="w-10 h-10 bg-indigo-600 text-white flex items-center justify-center font-bold text-base rounded-lg shadow-md">
-                  {settings.companyName.substring(0, 2).toUpperCase()}
-                </div>
               )}
               <div className="overflow-hidden">
                 <h2 className="font-extrabold text-slate-950 tracking-tight text-base truncate">{settings.companyName}</h2>
@@ -1175,17 +1174,15 @@ export default function Dashboard({
                     <div className="w-full max-w-sm bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-md">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          {localSettings.logoUrl ? (
+                          {localSettings.companyName === 'StatusNest' || !localSettings.logoUrl || localSettings.logoUrl.includes('photo-1618005182384-a83a8bd57fbe') ? (
+                            <Logo size={28} className="rounded-md" />
+                          ) : (
                             <img 
                               src={localSettings.logoUrl} 
                               alt="Logotype Preview" 
                               className="w-7 h-7 object-cover rounded-md"
                               referrerPolicy="no-referrer"
                             />
-                          ) : (
-                            <div className="w-7 h-7 flex items-center justify-center bg-indigo-600 text-white rounded-md text-[10px] font-bold">
-                              {localSettings.companyName.substring(0, 2).toUpperCase()}
-                            </div>
                           )}
                           <span className="font-bold text-xs text-slate-900 leading-none">{localSettings.companyName}</span>
                         </div>

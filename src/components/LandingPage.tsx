@@ -1,9 +1,10 @@
 import { useState, FormEvent } from 'react';
 import { Activity, ShieldCheck, Clock, Bell, ArrowRight, Check, Heart, ExternalLink, X, Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import Logo from './Logo';
 
 interface LandingPageProps {
-  onEnterDashboard: () => void;
+  onEnterDashboard: (role: 'admin' | 'user', email: string) => void;
   onViewDefaultPublic: () => void;
 }
 
@@ -13,6 +14,7 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -49,6 +51,7 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
     setEmail('');
     setPassword('');
     setName('');
+    setAcceptedTerms(false);
     setIsAuthModalOpen(true);
   };
 
@@ -58,36 +61,93 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
     setSuccessMessage('');
     setIsLoading(true);
 
+    const emailTrim = email.trim().toLowerCase();
+
     setTimeout(() => {
       if (authMode === 'signin') {
-        const emailTrim = email.trim().toLowerCase();
-        // Give a realistic feeling validation setup
         if (!emailTrim || !password) {
           setErrorMessage('Please fill in all security credentials.');
           setIsLoading(false);
           return;
         }
-        
-        setSuccessMessage('Successfully authenticated! Welcome to StatusNest.');
-        setTimeout(() => {
+
+        // 1. Check Admin Credentials (Memorized, no hint list prompts)
+        if (emailTrim === 'admin@statusnest.com') {
+          if (password === 'admin123') {
+            setSuccessMessage('Welcome back, Admin! Redirecting to Creator Console...');
+            setTimeout(() => {
+              setIsLoading(false);
+              setIsAuthModalOpen(false);
+              onEnterDashboard('admin', emailTrim);
+            }, 800);
+          } else {
+            setErrorMessage('Administrative credential verification failed. Incorrect password.');
+            setIsLoading(false);
+          }
+          return;
+        }
+
+        // 2. Check Custom User Registrations in simulated db
+        const registeredUsersList = JSON.parse(localStorage.getItem('statusnest_registered_users') || '[]');
+        const foundUser = registeredUsersList.find((u: any) => u.email === emailTrim);
+
+        if (foundUser) {
+          if (foundUser.password === password) {
+            setSuccessMessage(`Welcome back, ${foundUser.name}! Opening your subscriber workspace...`);
+            setTimeout(() => {
+              setIsLoading(false);
+              setIsAuthModalOpen(false);
+              onEnterDashboard('user', emailTrim);
+            }, 800);
+          } else {
+            setErrorMessage('Access denied! Password does not match our records for this user.');
+            setIsLoading(false);
+          }
+        } else {
+          setErrorMessage('Email address unrecognized. Please create a user account first!');
           setIsLoading(false);
-          setIsAuthModalOpen(false);
-          onEnterDashboard();
-        }, 800);
+        }
+
       } else {
+        // Sign-up (registering user)
         const nameTrim = name.trim();
-        const emailTrim = email.trim().toLowerCase();
         if (!nameTrim || !emailTrim || password.length < 6) {
-          setErrorMessage(password.length < 6 ? 'Password must be at least 6 characters.' : 'Please outline name and a valid email address.');
+          setErrorMessage(password.length < 6 ? 'Password must be at least 6 characters.' : 'Please outline workspace name and a valid email address.');
           setIsLoading(false);
           return;
         }
 
-        setSuccessMessage('Account provisioned successfully! Booting your console...');
+        // CRITICAL CHECK: Terms checkbox must be ticked to register
+        if (!acceptedTerms) {
+          setErrorMessage('Registration blocked! You must click to accept the Terms of Service and Privacy Policy.');
+          setIsLoading(false);
+          return;
+        }
+
+        // Avoid duplicate emails
+        const registeredUsersList = JSON.parse(localStorage.getItem('statusnest_registered_users') || '[]');
+        const exists = registeredUsersList.some((u: any) => u.email === emailTrim) || emailTrim === 'admin@statusnest.com';
+        if (exists) {
+          setErrorMessage('An account with this email address is already provisioned.');
+          setIsLoading(false);
+          return;
+        }
+
+        // Save registry safely simulating DB state
+        const newUser = {
+          name: nameTrim,
+          email: emailTrim,
+          password: password,
+          createdAt: new Date().toISOString()
+        };
+        registeredUsersList.push(newUser);
+        localStorage.setItem('statusnest_registered_users', JSON.stringify(registeredUsersList));
+
+        setSuccessMessage('Account created successfully! Registering credential schema...');
         setTimeout(() => {
           setIsLoading(false);
           setIsAuthModalOpen(false);
-          onEnterDashboard();
+          onEnterDashboard('user', emailTrim);
         }, 1000);
       }
     }, 1200);
@@ -104,9 +164,7 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 items-center justify-center flex bg-indigo-600 rounded-lg text-white font-bold text-lg shadow-sm shadow-indigo-600/40">
-              S
-            </div>
+            <Logo size={36} />
             <span className="font-sans font-bold text-xl tracking-tight text-slate-900">
               StatusNest
             </span>
@@ -415,7 +473,7 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
       <footer className="bg-slate-100 border-t border-slate-200 py-12 text-center text-sm text-slate-500">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-indigo-600 text-white flex items-center justify-center font-bold rounded text-xs">S</div>
+            <Logo size={28} />
             <span className="font-bold text-slate-800">StatusNest</span>
           </div>
           <div className="flex items-center gap-1.5 justify-center">
@@ -595,6 +653,44 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
                   </div>
                 </div>
 
+                {authMode === 'signup' && (
+                  <div className="flex items-start gap-2.5 mt-2">
+                    <input
+                      id="accept-terms-checkbox"
+                      type="checkbox"
+                      required
+                      disabled={isLoading}
+                      checked={acceptedTerms}
+                      onChange={(e) => setAcceptedTerms(e.target.checked)}
+                      className="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer accent-indigo-600"
+                    />
+                    <label htmlFor="accept-terms-checkbox" className="text-xs text-slate-500 leading-normal select-none cursor-pointer">
+                      I agree to the {' '}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setActivePolicy('terms');
+                        }}
+                        className="text-indigo-600 hover:underline font-medium cursor-pointer"
+                      >
+                        Terms of Service
+                      </button>{' '}
+                      and{' '}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setActivePolicy('privacy');
+                        }}
+                        className="text-indigo-600 hover:underline font-medium cursor-pointer"
+                      >
+                        Privacy Policy
+                      </button>
+                    </label>
+                  </div>
+                )}
+
                 {/* Error / Success Banners */}
                 {errorMessage && (
                   <div className="p-3 bg-rose-50 border border-rose-100 rounded-lg text-rose-800 text-xs font-medium leading-relaxed">
@@ -620,28 +716,12 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
-                      Verifying sandbox security credentials...
+                      Verifying credentials...
                     </>
                   ) : (
                     <span>{authMode === 'signin' ? 'Sign In' : 'Create Account'}</span>
                   )}
                 </button>
-
-                {authMode === 'signin' && (
-                  <div className="mt-4 pt-4 border-t border-slate-100">
-                    <button
-                      type="button"
-                      disabled={isLoading}
-                      onClick={fillDemoCredentials}
-                      className="w-full py-2 px-3 bg-slate-50 hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-150 rounded-lg text-indigo-700 text-xs font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      💡 Fill Sandbox Demo Admin Credentials
-                    </button>
-                    <p className="text-[10px] text-center text-slate-400 mt-2">
-                      Username: <strong>admin@statusnest.com</strong> / Password: <strong>admin123</strong>
-                    </p>
-                  </div>
-                )}
               </form>
             </motion.div>
           </div>
