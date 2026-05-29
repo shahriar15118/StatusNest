@@ -351,12 +351,14 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
                 </ul>
               </div>
               <div className="mt-8">
-                <button
-                  onClick={() => handleOpenAuth('signup')}
-                  className="w-full py-3 px-4 rounded-xl border border-slate-300 hover:border-indigo-600 hover:text-indigo-600 font-semibold text-slate-700 transition-all text-sm cursor-pointer"
+                <a
+                  href="https://buy.paddle.com/checkout/custom/pri_01kssr7vzerhzwr6gp5v7evb2p"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 px-4 rounded-xl border border-slate-300 hover:border-indigo-600 hover:text-indigo-600 font-semibold text-slate-700 transition-all text-sm cursor-pointer text-center block"
                 >
                   Deploy Free Starter Page
-                </button>
+                </a>
               </div>
             </div>
 
@@ -395,12 +397,14 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
                 </ul>
               </div>
               <div className="mt-8">
-                <button
-                  onClick={() => handleOpenAuth('signup')}
-                  className="w-full py-3 px-4 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold rounded-xl text-sm transition-all shadow-md shadow-indigo-600/35 cursor-pointer"
+                <a
+                  href="https://buy.paddle.com/checkout/custom/pri_01kssreasy38xgqa64vb1k6ns9"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 px-4 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold rounded-xl text-sm transition-all shadow-md shadow-indigo-600/35 cursor-pointer text-center block"
                 >
                   Start 14-Day Free Pro Trial
-                </button>
+                </a>
               </div>
             </div>
           </div>
