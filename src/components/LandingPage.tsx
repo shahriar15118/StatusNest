@@ -418,26 +418,44 @@ export default function LandingPage({ onEnterDashboard, onViewDefaultPublic }: L
             Made with <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" /> by developers, for developers. Copyright © 2026. All rights reserved.
           </div>
           <div className="flex gap-4 flex-wrap justify-center text-xs sm:text-sm">
-            <button
-              onClick={() => setActivePolicy('privacy')}
-              className="text-slate-500 hover:text-indigo-600 font-medium transition-colors hover:underline cursor-pointer bg-transparent border-0 p-0"
+            <a
+              href="/privacy.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                setActivePolicy('privacy');
+              }}
+              className="text-slate-500 hover:text-indigo-600 font-medium transition-colors hover:underline cursor-pointer"
             >
               Privacy Policy
-            </button>
+            </a>
             <span className="text-slate-300">•</span>
-            <button
-              onClick={() => setActivePolicy('terms')}
-              className="text-slate-500 hover:text-indigo-600 font-medium transition-colors hover:underline cursor-pointer bg-transparent border-0 p-0"
+            <a
+              href="/terms.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                setActivePolicy('terms');
+              }}
+              className="text-slate-500 hover:text-indigo-600 font-medium transition-colors hover:underline cursor-pointer"
             >
               Terms of Service
-            </button>
+            </a>
             <span className="text-slate-300">•</span>
-            <button
-              onClick={() => setActivePolicy('refund')}
-              className="text-slate-500 hover:text-indigo-600 font-medium transition-colors hover:underline cursor-pointer bg-transparent border-0 p-0"
+            <a
+              href="/refund.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                setActivePolicy('refund');
+              }}
+              className="text-slate-500 hover:text-indigo-600 font-medium transition-colors hover:underline cursor-pointer"
             >
               Refund Policy
-            </button>
+            </a>
           </div>
         </div>
       </footer>
