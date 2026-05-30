@@ -22,7 +22,8 @@ import {
   RefreshCw,
   Mail,
   Shield,
-  Layers
+  Layers,
+  Download
 } from 'lucide-react';
 import { Service, Incident, Settings, ServiceStatus, IncidentStatus, IncidentSeverity, Subscriber, Maintenance, ActivityAction } from '../types';
 import Logo from './Logo';
@@ -1801,7 +1802,19 @@ export default function Dashboard({
                           placeholder="e.g. https://icons.com/logo.png"
                           className="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors bg-slate-50/50 focus:bg-white"
                         />
-                        <span className="text-[10px] text-slate-400 mt-1 block">Specify an avatar or generic icon repository link.</span>
+                        <div className="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                          <span className="text-[10px] text-slate-500 leading-normal">
+                            Using default brand assets? You can download or use the official high-resolution transparent logo pattern.
+                          </span>
+                          <a
+                            href="/statusnest_logo.png"
+                            download="statusnest_logo.png"
+                            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-800 rounded-md text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap self-start sm:self-center"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            Download Logo
+                          </a>
+                        </div>
                       </div>
 
                       {/* Brand Support Email Contact */}
