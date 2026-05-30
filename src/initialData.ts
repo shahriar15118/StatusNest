@@ -41,21 +41,27 @@ export const INITIAL_SERVICES: Service[] = [
     name: 'API Gateway',
     status: 'operational',
     uptime: 99.94,
-    history: generate90DayHistory('api-gateway')
+    history: generate90DayHistory('api-gateway'),
+    lastChecked: new Date().toISOString(),
+    responseTime: 48
   },
   {
     id: 'web-app',
     name: 'Web App',
     status: 'operational',
     uptime: 99.87,
-    history: generate90DayHistory('web-app')
+    history: generate90DayHistory('web-app'),
+    lastChecked: new Date().toISOString(),
+    responseTime: 124
   },
   {
     id: 'database-cluster',
     name: 'Database Cluster',
     status: 'degraded',
     uptime: 98.12,
-    history: generate90DayHistory('database-cluster')
+    history: generate90DayHistory('database-cluster'),
+    lastChecked: new Date().toISOString(),
+    responseTime: 310
   }
 ];
 
@@ -117,7 +123,7 @@ export const INITIAL_INCIDENTS: Incident[] = [
 export const INITIAL_SETTINGS: Settings = {
   companyName: 'StatusNest',
   accentColor: '#6366f1', // default indigo
-  logoUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=128&auto=format&fit=crop&q=60' // premium glowing gradient orb placeholder
+  logoUrl: '/statusnest_logo.png' // premium custom generated logo
 };
 
 export const INITIAL_SUBSCRIBERS = [
